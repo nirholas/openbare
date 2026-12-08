@@ -66,23 +66,18 @@ export async function bareFetch(bareServer, targetUrl, options = {}) {
       ? `${bareServer}v3/` 
       : `${bareServer}/v3/`;
 
-    // Prepare bare protocol headers
+    // The Bare v3 server dials the origin with setHost disabled, so the client
+    // must supply the Host header itself or most origins answer 400.
+    const targetHeaders = { ...headers };
+    if (!Object.keys(targetHeaders).some((name) => name.toLowerCase() === 'host')) {
+      targetHeaders.host = parsedTarget.host;
+    }
+
     const bareHeaders = {
       'x-bare-url': targetUrl,
-      'x-bare-headers': encodeHeaders(headers),
+      'x-bare-headers': encodeHeaders(targetHeaders),
       'content-type': 'text/plain'
     };
-
-    // Add host and protocol headers
-    bareHeaders['x-bare-host'] = parsedTarget.host;
-    bareHeaders['x-bare-port'] = parsedTarget.port || (parsedTarget.protocol === 'https:' ? '443' : '80');
-    bareHeaders['x-bare-protocol'] = parsedTarget.protocol;
-    bareHeaders['x-bare-path'] = parsedTarget.pathname + parsedTarget.search;
-
-    // Forward specific headers
-    if (headers['content-type']) {
-      bareHeaders['x-bare-forward-headers'] = JSON.stringify(['content-type']);
-    }
 
     const response = await fetch(bareUrl, {
       method,
@@ -94,6 +89,13 @@ export async function bareFetch(bareServer, targetUrl, options = {}) {
     });
 
     clearTimeout(timeoutId);
+
+    // A proxied response always carries x-bare-status. Without it the bare
+    // server itself answered (refused the target, wrong path, upstream error),
+    // which is a node failure the caller should fail over from, not a page.
+    if (!response.headers.has('x-bare-status')) {
+      throw await bareServerError(response);
+    }
 
     // Parse bare response headers
     const responseStatus = parseInt(response.headers.get('x-bare-status') || response.status, 10);
@@ -169,7 +171,11 @@ export async function bareFetch(bareServer, targetUrl, options = {}) {
     };
   } catch (error) {
     clearTimeout(timeoutId);
-    
+
+    if (error instanceof BareError) {
+      throw error;
+    }
+
     if (error.name === 'AbortError') {
       throw new BareError('Request timed out', 'TIMEOUT');
     }
@@ -180,6 +186,26 @@ export async function bareFetch(bareServer, targetUrl, options = {}) {
       { cause: error }
     );
   }
+}
+
+/**
+ * Build a BareError from a response the bare server produced itself.
+ * @param {Response} response - Response lacking the x-bare-status header
+ * @returns {Promise<BareError>} Error describing the server-side failure
+ */
+async function bareServerError(response) {
+  let detail = '';
+  try {
+    const payload = JSON.parse(await response.text());
+    detail = [payload.code, payload.message].filter(Boolean).join(': ');
+  } catch {
+    detail = '';
+  }
+  const suffix = detail ? `: ${detail}` : ' (is the URL a bare endpoint, such as https://host/bare/?)';
+  return new BareError(
+    `Bare server responded ${response.status}${suffix}`,
+    'BARE_SERVER_ERROR'
+  );
 }
 
 /**

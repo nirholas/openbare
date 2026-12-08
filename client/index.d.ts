@@ -122,13 +122,14 @@ export class ServerPool {
   removeServer(url: string): boolean;
   getAllServers(): ServerInfo[];
   getHealthyServers(): ServerInfo[];
-  selectServer(): ServerInfo | null;
+  selectServer(exclude?: Iterable<string>): ServerInfo | null;
   getNextServer(excludeUrl: string): ServerInfo | null;
   reportSuccess(url: string, latency?: number): void;
   reportFailure(url: string): void;
   testServer(url: string): Promise<{ ok: boolean; latency: number }>;
   testAllServers(): Promise<Map<string, { ok: boolean; latency: number }>>;
   setFallbackOrder(urls: string[]): void;
+  setStrategy(strategy: 'fastest' | 'round-robin' | 'priority'): void;
   startHealthChecks(): void;
   stopHealthChecks(): void;
   getStats(): PoolStats;

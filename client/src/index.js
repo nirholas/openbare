@@ -122,14 +122,9 @@ export class OpenBareClient {
     let attemptedServers = new Set();
     
     for (let attempt = 0; attempt < maxRetries; attempt++) {
-      // Select a server that hasn't been tried yet
-      let server = this.#pool.selectServer();
-      
-      // If selected server was already tried, get next one
-      while (server && attemptedServers.has(server.url)) {
-        server = this.#pool.getNextServer(server.url);
-      }
-      
+      // Select the best server that hasn't been tried yet
+      const server = this.#pool.selectServer(attemptedServers);
+
       if (!server) {
         // No more servers to try
         break;
@@ -233,9 +228,8 @@ export class OpenBareClient {
    * @returns {this} Client instance for chaining
    */
   setStrategy(strategy) {
+    this.#pool.setStrategy(strategy);
     this.#options.strategy = strategy;
-    // Pool doesn't support dynamic strategy change, so recreate
-    // For now, just update options for future reference
     return this;
   }
 

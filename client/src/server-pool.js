@@ -133,10 +133,12 @@ export class ServerPool {
 
   /**
    * Select the best server based on strategy
+   * @param {Iterable<string>} [exclude=[]] - URLs already tried, never returned
    * @returns {ServerInfo|null} Selected server or null if none available
    */
-  selectServer() {
-    const healthy = this.getHealthyServers();
+  selectServer(exclude = []) {
+    const excluded = new Set(Array.from(exclude, (url) => this.#normalizeUrl(url)));
+    const healthy = this.getHealthyServers().filter(server => !excluded.has(server.url));
     
     if (healthy.length === 0) {
       return null;
@@ -266,6 +268,17 @@ export class ServerPool {
         server.priority = index + 1;
       }
     });
+  }
+
+  /**
+   * Change the server selection strategy
+   * @param {'fastest'|'round-robin'|'priority'} strategy - New strategy
+   */
+  setStrategy(strategy) {
+    if (!['fastest', 'round-robin', 'priority'].includes(strategy)) {
+      throw new TypeError(`Unknown strategy: ${strategy}`);
+    }
+    this.#options.strategy = strategy;
   }
 
   /**
