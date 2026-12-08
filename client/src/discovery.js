@@ -73,6 +73,12 @@ export class Discovery {
   async fetchNodes(filters = {}) {
     try {
       const url = new URL(this.#registryUrl);
+
+      // A bare registry address (http://host:3000) means "this registry":
+      // the node list lives at /nodes, as served by registry/index.js.
+      if (url.pathname === '/') {
+        url.pathname = '/nodes';
+      }
       
       // Apply filters as query params
       if (this.#options.region || filters.region) {
