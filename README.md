@@ -92,6 +92,15 @@ const direct = new OpenBareClient({
 const response = await direct.fetch('https://example.com');
 ```
 
+Server URLs must include the `/bare/` path. To watch failover work without deploying
+anything, run the self-contained demo (a down node, a node that rejects the request and
+a node that serves it):
+
+```bash
+npm install
+node client/examples/failover.mjs
+```
+
 ### Option 2: Run Locally
 
 ```bash
@@ -241,6 +250,8 @@ Every OpenBare node exposes these endpoints:
 - [**Self-Hosting**](docs/SELF-HOSTING.md) - Deployment guide
 - [**API Reference**](docs/API.md) - Full API documentation
 - [**Client Usage**](client/README.md) - Client library guide
+- [**Failover demo**](client/examples/failover.mjs) - Runnable example of the client failing over across nodes
+- [**Getting started**](docs/getting-started.md) - Run a node and fetch through it, step by step
 
 ---
 

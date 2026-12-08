@@ -25,15 +25,20 @@ npm link
 
 ## Quick Start
 
+Server URLs are the full bare endpoint, including the `/bare/` path that an OpenBare
+server mounts it on (for example `https://node.example.com/bare/`). A URL without it
+makes the node answer 404, which the client reports as a `BARE_SERVER_ERROR` and fails
+over from.
+
 ```javascript
 import { OpenBareClient } from '@openbare/client';
 
 // Create client with multiple servers
 const client = new OpenBareClient({
   servers: [
-    'https://bare1.example.com',
-    'https://bare2.example.com',
-    'https://bare3.example.com'
+    'https://bare1.example.com/bare/',
+    'https://bare2.example.com/bare/',
+    'https://bare3.example.com/bare/'
   ],
   timeout: 5000,
   retries: 3
@@ -43,6 +48,23 @@ const client = new OpenBareClient({
 const response = await client.fetch('https://example.com');
 const text = await response.text();
 console.log(text);
+```
+
+### Try it locally in one command
+
+[`examples/failover.mjs`](./examples/failover.mjs) starts a down node, a bare server that
+rejects the request and a bare server that serves it, then shows the client failing over
+to the third. From the repo root, after `npm install`:
+
+```bash
+node client/examples/failover.mjs
+```
+
+Point it at a node you run yourself (`npm run start:server` serves
+`http://localhost:8080/bare/`) and a real URL:
+
+```bash
+node client/examples/failover.mjs --node http://localhost:8080/bare/ --target https://example.com/
 ```
 
 ## Configuration Options
@@ -145,6 +167,14 @@ Get all currently healthy servers.
 ```javascript
 const healthy = client.getHealthyServers();
 // [{ url: '...', latency: 45, priority: 10 }, ...]
+```
+
+#### `setStrategy(strategy)`
+
+Switch between `'fastest'`, `'round-robin'` and `'priority'` after construction.
+
+```javascript
+client.setStrategy('round-robin');
 ```
 
 #### `setFallbackOrder(urls)`
@@ -281,7 +311,7 @@ const xored = xor('hello', 42);
 ```javascript
 import { OpenBareClient, BareError } from '@openbare/client';
 
-const client = new OpenBareClient({ servers: ['https://bare.example.com'] });
+const client = new OpenBareClient({ servers: ['https://bare.example.com/bare/'] });
 
 try {
   const response = await client.fetch('https://example.com');
@@ -290,6 +320,9 @@ try {
     switch (error.code) {
       case 'ALL_SERVERS_FAILED':
         console.error('No servers available');
+        break;
+      case 'BARE_SERVER_ERROR':
+        console.error('A node refused the request (blocked target or wrong URL)');
         break;
       case 'TIMEOUT':
         console.error('Request timed out');
@@ -311,7 +344,7 @@ try {
   import { OpenBareClient } from './node_modules/@openbare/client/src/index.js';
   
   const client = new OpenBareClient({
-    servers: ['https://bare.example.com']
+    servers: ['https://bare.example.com/bare/']
   });
   
   const response = await client.fetch('https://api.example.com/data');
@@ -325,7 +358,7 @@ try {
 import { OpenBareClient } from '@openbare/client';
 
 const client = new OpenBareClient({
-  servers: ['https://bare.example.com'],
+  servers: ['https://bare.example.com/bare/'],
   timeout: 10000
 });
 
@@ -336,13 +369,14 @@ console.log(data);
 
 ## TypeScript
 
-Full TypeScript support is included:
+`npm run typecheck -w client` compiles [`test/types.check.ts`](./test/types.check.ts)
+against the typings so they cannot drift from the API. Full TypeScript support is included:
 
 ```typescript
 import { OpenBareClient, OpenBareClientOptions, BareResponse } from '@openbare/client';
 
 const options: OpenBareClientOptions = {
-  servers: ['https://bare.example.com'],
+  servers: ['https://bare.example.com/bare/'],
   timeout: 5000
 };
 
@@ -353,4 +387,4 @@ const response: BareResponse = await client.fetch('https://example.com');
 
 ## License
 
-MIT
+Proprietary. See the [LICENSE](../LICENSE) file at the repo root.

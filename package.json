@@ -1,7 +1,7 @@
 {
   "name": "openbare",
   "version": "1.0.0",
-  "description": "A decentralized, censorship-resistant web proxy network",
+  "description": "Decentralized, censorship-resistant web proxy network on the TompHTTP Bare protocol: bare server, registry, Cloudflare Workers edge and a failover client",
   "private": true,
   "workspaces": [
     "server",
@@ -21,7 +21,8 @@
     "lint": "npx eslint .",
     "lint:fix": "npx eslint . --fix",
     "format": "npx prettier --write \"**/*.{js,json,md}\"",
-    "format:check": "npx prettier --check \"**/*.{js,json,md}\""
+    "format:check": "npx prettier --check \"**/*.{js,json,md}\"",
+    "typecheck": "npm run typecheck -w client"
   },
   "keywords": [
     "proxy",
@@ -30,7 +31,12 @@
     "censorship-resistant",
     "decentralized",
     "web-proxy",
-    "privacy"
+    "privacy",
+    "tomphttp",
+    "bare-protocol",
+    "failover",
+    "cloudflare-workers",
+    "nodejs"
   ],
   "author": "OpenBare Contributors",
   "license": "SEE LICENSE IN LICENSE",

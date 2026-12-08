@@ -1,9 +1,30 @@
 # openbare
 
-> Decentralized web proxy network designed for censorship resistance, high availability. Deploy nodes on Vercel, Railway, Cloudflare Workers in seconds.  Use community-maintained public nodes. Features automatic failover between nodes, <50ms edge latency, built-in health monitoring, full compatibility with Ultraviolet, other TompHTTP clients.
+> OpenBare is a decentralized, censorship-resistant web proxy network built on the TompHTTP Bare server protocol (v3): a Node.js bare server, a node registry, a Cloudflare Workers edge server, and a JavaScript client that fails over between nodes. Compatible with Ultraviolet and other TompHTTP clients.
 
-## Links
+## Start here
 
-- Repository: https://github.com/nirholas/openbare
-- Author: https://github.com/nirholas
-- Full documentation: https://raw.githubusercontent.com/nirholas/openbare/main/llms-full.txt
+- [README](https://github.com/nirholas/openbare/blob/main/README.md): overview, architecture, deployment options, configuration, API endpoints
+- [Getting started](https://github.com/nirholas/openbare/blob/main/docs/getting-started.md): run a node and fetch a real page through it with the client
+- [Failover demo](https://github.com/nirholas/openbare/blob/main/client/examples/failover.mjs): runnable example (`node client/examples/failover.mjs`) of the client moving past a down node and a rejecting node
+
+## Docs
+
+- [Examples](https://github.com/nirholas/openbare/blob/main/docs/examples.md): runnable demo plus configuration and deployment snippets
+- [API reference](https://github.com/nirholas/openbare/blob/main/docs/API.md): server and registry HTTP endpoints
+- [Architecture](https://github.com/nirholas/openbare/blob/main/docs/ARCHITECTURE.md): how the components fit together
+- [Self-hosting](https://github.com/nirholas/openbare/blob/main/docs/SELF-HOSTING.md): Docker, Cloudflare Workers and manual deployment
+- [Client library](https://github.com/nirholas/openbare/blob/main/client/README.md): `@openbare/client` options, strategies, discovery and error codes
+
+## Components
+
+- [server](https://github.com/nirholas/openbare/tree/main/server): Express and bare-server-node node with rate limiting, health and metrics endpoints
+- [client](https://github.com/nirholas/openbare/tree/main/client): multi-node client with failover, selection strategies and registry discovery
+- [registry](https://github.com/nirholas/openbare/tree/main/registry): node directory with health checks and a SQLite store
+- [edge](https://github.com/nirholas/openbare/tree/main/edge): Cloudflare Workers bare server
+
+## Optional
+
+- [Full context for LLMs](https://github.com/nirholas/openbare/blob/main/llms-full.txt): commands, ports, error codes and gotchas in one file
+- [Contributing](https://github.com/nirholas/openbare/blob/main/CONTRIBUTING.md)
+- [Changelog](https://github.com/nirholas/openbare/blob/main/CHANGELOG.md)

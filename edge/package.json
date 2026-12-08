@@ -21,7 +21,7 @@
     "proxy",
     "cloudflare-workers",
     "edge",
-    "tomphtp",
+    "tomphttp",
     "openbare"
   ],
   "author": "SPA-OS",
@@ -35,9 +35,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/nirholas/SPA-OS"
+    "url": "https://github.com/nirholas/openbare.git",
+    "directory": "edge"
   },
   "bugs": {
-    "url": "https://github.com/nirholas/SPA-OS/issues"
-  }
+    "url": "https://github.com/nirholas/openbare/issues"
+  },
+  "homepage": "https://github.com/nirholas/openbare/tree/main/edge#readme"
 }
