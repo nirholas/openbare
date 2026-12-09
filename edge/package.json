@@ -28,7 +28,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "devDependencies": {
     "wrangler": "^4.156.0",
-    "eslint": "^8.56.0"
+    "eslint": "^10.16.0"
   },
   "engines": {
     "node": ">=18.0.0"
