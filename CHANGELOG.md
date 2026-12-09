@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- Dev tooling: eslint 10 in the root and `edge/` drops the vulnerable `glob` 7 chain (GHSA-c6wh-w8c3-cv3g); `cross-spawn` is 7.1.2 everywhere (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f).
+- `edge/`: wrangler 4.172.1, whose miniflare ships `ws` 8.23.1 (GHSA-37g9-w4hg-h9qr). `npm audit` reports 0 vulnerabilities in both lockfiles.
+
 ### Fixed
 
 - Client: every proxied request now carries a `Host` header for the target. The Bare v3 server does not set one, so real origins answered 400 and `client.fetch` never returned a usable page.
