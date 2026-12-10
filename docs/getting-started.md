@@ -4,7 +4,7 @@ OpenBare is a decentralized, censorship-resistant web proxy network: a Node.js b
 (TompHTTP Bare protocol v3), a registry for node discovery, a Cloudflare Workers edge server
 and a client library that fails over between nodes. This walkthrough runs a node on your
 machine and fetches a real page through it with the client. It takes about two minutes and
-needs Node.js 18 or newer.
+needs Node.js `^22.20.0 || >=24.5.0`.
 
 ## 1. Install
 

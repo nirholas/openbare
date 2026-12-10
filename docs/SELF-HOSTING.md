@@ -18,7 +18,7 @@ This guide covers all the ways to deploy your own OpenBare node.
 
 ## Cloudflare Workers
 
-**Recommended!** Best for global performance with <50ms latency worldwide and WebSocket support.
+**Recommended!** Runs on Cloudflare's global edge network and supports WebSockets.
 
 ### Deploy
 
@@ -145,7 +145,7 @@ docker run -d -p 8080:8080 openbare
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js `^22.20.0 || >=24.5.0`
 - npm or yarn
 
 ### Installation

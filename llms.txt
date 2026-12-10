@@ -21,7 +21,7 @@
 - [server](https://github.com/nirholas/openbare/tree/main/server): Express and bare-server-node node with rate limiting, health and metrics endpoints
 - [client](https://github.com/nirholas/openbare/tree/main/client): multi-node client with failover, selection strategies and registry discovery
 - [registry](https://github.com/nirholas/openbare/tree/main/registry): node directory with health checks and a SQLite store
-- [edge](https://github.com/nirholas/openbare/tree/main/edge): Cloudflare Workers bare server
+- [edge](https://github.com/nirholas/openbare/tree/main/edge): Cloudflare Workers bare server that also serves the live site https://openbare.xyz
 
 ## Optional
 

@@ -2,14 +2,14 @@
 
 ## Overview
 
-openbare: Decentralized web proxy network designed for censorship resistance, high availability. Deploy nodes on Vercel, Railway, Cloudflare Workers in seconds.  Use community-maintained public nodes. Features automatic failover between nodes, <50ms edge latency, built-in health monitoring, full compatibility with Ultraviolet, other TompHTTP clients.
+OpenBare is a decentralized, censorship-resistant web proxy network: a Node.js bare server, a node registry, a Cloudflare Workers edge server and a failover client, built on the TompHTTP Bare server protocol v3.
 
 ## Reporting a Vulnerability
 
 If you discover a security issue, please report it responsibly:
 
 1. **Do NOT** open a public issue
-2. Email the maintainer or open a private security advisory on GitHub
+2. Open a [private security advisory](https://github.com/nirholas/openbare/security/advisories/new) on GitHub (also listed in `https://openbare.xyz/.well-known/security.txt`)
 3. Include steps to reproduce the vulnerability
 4. Allow reasonable time for a fix before disclosure
 
@@ -17,7 +17,7 @@ If you discover a security issue, please report it responsibly:
 
 | Version | Supported |
 |---------|-----------|
-| latest  | ✅        |
+| latest  | Yes       |
 
 <!-- pq-crypto:start -->
 ## Cryptography and post-quantum readiness

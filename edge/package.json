@@ -1,7 +1,7 @@
 {
   "name": "openbare-edge",
   "version": "1.0.0",
-  "description": "OpenBare Cloudflare Workers Edge Server - TompHTTP Bare Server Protocol v3",
+  "description": "OpenBare Cloudflare Workers edge server: TompHTTP Bare Server Protocol v3 plus the openbare.xyz landing page",
   "main": "src/index.js",
   "type": "module",
   "scripts": {

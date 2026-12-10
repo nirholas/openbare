@@ -1,142 +1,84 @@
-<div align="center">  
-  
-# 🌐 OpenBare
- 
-### A decentralized, censorship-resistant web proxy network
-[![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org/)
-[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-orange.svg)](https://workers.cloudflare.com/)
+# OpenBare
 
-**Deploy your own node in 30 seconds** • **Use community nodes** • **Browse freely**
+OpenBare is a decentralized, censorship-resistant web proxy network that routes requests through community-run nodes speaking the TompHTTP Bare server protocol (v3), with a client that fails over between nodes. It works with Ultraviolet and other TompHTTP clients. Live node and landing page: https://openbare.xyz
 
-[Quick Start](#-quick-start) • [Deploy Your Node](#-deploy-your-own-node) • [Documentation](#-documentation) • [Contributing](#-contributing)
-
-</div>
-
----
-
-## ✨ Features
-
-- 👀 **Instant Setup** - Deploy to Cloudflare Workers in 30 seconds
-- 🌍 **Decentralized** - Community-run nodes across the globe
-- ⚡ **Edge Performance** - Cloudflare Workers for <50ms latency worldwide
-- 🔄 **Automatic Failover** - Client seamlessly switches between nodes
-- 📊 **Built-in Monitoring** - Health checks, metrics, and status dashboard
-- 🔒 **Production Ready** - Rate limiting, security headers, graceful shutdown
-- 🤝 **UV Compatible** - Works with Ultraviolet and other TompHTTP clients
-
----
-
-## 🏗️ Architecture
+## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                            YOUR APPLICATION                             │
-│                    (SperaxOS, Ultraviolet, etc.)                        │
-└─────────────────────────────────────────────────────────────────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│                         OPENBARE CLIENT                                 │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐                      │
-│  │ Server Pool │──│  Failover   │──│  Discovery  │                      │
-│  │  Manager    │  │   Logic     │  │   Client    │                      │
-│  └─────────────┘  └─────────────┘  └─────────────┘                      │
-└─────────────────────────────────────────────────────────────────────────┘
-                                    │
-                    ┌───────────────┼───────────────┐
-                    ▼               ▼               ▼
-            ┌───────────┐   ┌───────────┐   ┌───────────┐
-            │  Node 1   │   │  Node 2   │   │  Node 3   │
-            │  (US)     │   │  (EU)     │   │  (Asia)   │
-            │  Vercel   │   │ Cloudflare│   │  Railway  │
-            └───────────┘   └───────────┘   └───────────┘
-                    │               │               │
-                    └───────────────┼───────────────┘
-                                    ▼
-                    ┌───────────────────────────────┐
-                    │      OPENBARE REGISTRY        │
-                    │   (Optional - Node Discovery) │
-                    └───────────────────────────────┘
+  Your application (Ultraviolet, any Bare client)
+                      |
+                      v
+  OpenBare client: server pool, failover, optional discovery
+                      |
+        +-------------+-------------+
+        v             v             v
+     Node 1        Node 2        Node 3
+     (any bare server: Node.js, Docker or Cloudflare Workers)
+        ^
+        |  optional: nodes register and send heartbeats
+  OpenBare registry (node directory with health checks)
 ```
 
----
+| Package | What it is | Location |
+|---------|------------|----------|
+| `@openbare/server` | Node.js bare server (Express, helmet, rate limiting, health and metrics endpoints) | [`/server`](./server) |
+| `@openbare/client` | Client library with failover, selection strategies and registry discovery | [`/client`](./client) |
+| `openbare-edge` | Cloudflare Workers bare server; also serves https://openbare.xyz | [`/edge`](./edge) |
+| `@openbare/registry` | Node directory with health checks and a SQLite store | [`/registry`](./registry) |
 
-## 🚀 Quick Start
+## Quick start
 
-### Option 1: Point the Client at a Registry
-
-The client can auto-discover nodes from a registry. `@openbare/client` is a workspace
-package in this repo and is not published to npm, so import it from a clone (`npm install`
-at the repo root links every workspace).
-
-> No public registry is currently hosted: `registry.openbare.dev` does not resolve while
-> hosting is being migrated. Run your own with `npm run start:registry` (see
-> [`/registry`](./registry)) and point `registryUrl` at it, or skip discovery and list nodes
-> explicitly as shown below.
-
-```javascript
-import { OpenBareClient } from '@openbare/client';
-
-// With your own registry (autoDiscover is off by default)
-const client = new OpenBareClient({
-  registryUrl: 'http://localhost:3000',
-  autoDiscover: true
-});
-
-// Or without a registry, using an explicit node list
-const direct = new OpenBareClient({
-  servers: ['https://openbare.xyz/bare/']
-});
-
-// Fetch any URL through the proxy network
-const response = await direct.fetch('https://example.com');
-```
-
-Server URLs must include the `/bare/` path. To watch failover work without deploying
-anything, run the self-contained demo (a down node, a node that rejects the request and
-a node that serves it):
+Requires Node.js `^22.20.0 || >=24.5.0`. `@openbare/client` is a workspace package in this repo and is not published to npm, so work from a clone:
 
 ```bash
+git clone https://github.com/nirholas/openbare.git
+cd openbare
 npm install
 node client/examples/failover.mjs
 ```
 
-### Option 2: Run Locally
+The demo is self-contained. It starts a down node, a node that rejects the request and a node that serves it, then shows the client moving past the first two. To fetch a real URL through a node you run yourself, add `--node <bare url>` (repeatable) and `--target <url>`.
+
+### Use the client
+
+Server URLs must include the `/bare/` path.
+
+```javascript
+import { OpenBareClient } from '@openbare/client';
+
+const client = new OpenBareClient({
+  servers: ['https://openbare.xyz/bare/']
+});
+
+const response = await client.fetch('https://example.com');
+console.log(response.status);
+client.destroy();
+```
+
+To discover nodes from a registry instead, pass `registryUrl` and `autoDiscover: true` (auto discovery is off by default). No public registry is currently hosted (`registry.openbare.dev` does not resolve), so run your own with `npm run start:registry`.
+
+### Run a node
 
 ```bash
-# Clone the repo
-git clone https://github.com/nirholas/openbare.git
-cd openbare
-
-# Start the server
 cd server
 npm install
 npm start
-
-# Server running at http://localhost:8080
+# Server info at http://localhost:8080/
 # Bare endpoint at http://localhost:8080/bare/
 ```
 
-### Option 3: Deploy Your Own (see below)
+## Deploy your own node
 
----
+| Platform | Notes |
+|----------|-------|
+| Cloudflare Workers | Recommended. The `edge` package, with WebSocket support. See below. |
+| Docker | Build from `server/Dockerfile`. See below. |
+| Render, Fly.io | Persistent servers, see the [Self-Hosting Guide](docs/SELF-HOSTING.md) |
+| Self-hosted Node.js | `cd server && npm install && npm start` |
 
-## 🌐 Deploy Your Own Node
+Vercel and Railway do not work well for proxy servers (serverless limitations, banned dependencies), as the [Self-Hosting Guide](docs/SELF-HOSTING.md) explains.
 
-### Recommended: Cloudflare Workers
-
-| Platform | Deploy | Best For |
-|----------|--------|----------|
-| **Cloudflare Workers** ⭐ | [Deploy to Workers →](#cloudflare-workers) | Global edge, WebSocket support, free tier |
-| **Render** | [render.com](https://render.com) | Persistent servers, easy setup |
-| **Fly.io** | [fly.io](https://fly.io) | Global, WebSocket support |
-| **Self-hosted** | [Docker →](#docker) | Full control |
-
-> ⚠️ **Note:** Vercel and Railway don't work well for proxy servers (serverless limitations / banned dependencies).
-
-### Cloudflare Workers (Recommended)
-
-Deploy to 300+ edge locations worldwide with WebSocket support:
+### Cloudflare Workers
 
 ```bash
 cd edge
@@ -145,9 +87,7 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-You'll get a URL like: `https://openbare-edge.YOUR_SUBDOMAIN.workers.dev`
-
-**Live Example:** `https://openbare.xyz`
+You get a URL like `https://openbare-edge.YOUR_SUBDOMAIN.workers.dev`. Use `npm run deploy:production` (inside `edge`) to deploy the `production` environment from `wrangler.toml`. The live example, https://openbare.xyz, is this Worker.
 
 ### Docker
 
@@ -163,70 +103,39 @@ docker run -d \
   openbare
 ```
 
-`NODE_URL` is required when `NODE_ENV=production` (the image default); the server refuses
-to start without it.
+`NODE_URL` is required when `NODE_ENV=production` (the image default); the server refuses to start without it.
 
-### Manual Deployment
+## Configuration
 
-```bash
-cd server
-npm install
-npm start
-```
-
-See [Self-Hosting Guide](docs/SELF-HOSTING.md) for detailed instructions.
-
----
-
-## 📦 Components
-
-| Package | Description | Location |
-|---------|-------------|----------|
-| **@openbare/server** | Node.js bare server with metrics | [`/server`](./server) |
-| **@openbare/client** | Client library with failover | [`/client`](./client) |
-| **@openbare/edge** | Cloudflare Workers server | [`/edge`](./edge) |
-| **@openbare/registry** | Node discovery service | [`/registry`](./registry) |
-
----
-
-## 🔧 Configuration
-
-### Environment Variables
+Environment variables for the Node.js server:
 
 ```bash
-# Node Identification
-NODE_ID=my-bare-node          # Unique node ID
+NODE_ID=my-node               # Unique node ID
 REGION=us-east                # Geographic region
-NODE_URL=https://example.com  # Public URL
-
-# Rate Limiting
-RATE_LIMIT_MAX=100            # Requests per minute
-RATE_LIMIT_WINDOW_MS=60000    # Window size
-
-# Registry (Optional)
-REGISTRY_URL=http://localhost:3000  # your own registry; no public one is hosted
-
-# Logging
+NODE_URL=https://example.com  # Public URL (required in production)
+RATE_LIMIT_MAX=100            # Requests per window
+RATE_LIMIT_WINDOW_MS=60000    # Window size in milliseconds
+REGISTRY_URL=http://localhost:3000  # Your own registry (optional)
 LOG_LEVEL=info                # trace/debug/info/warn/error
 ```
 
-See [`.env.example`](./server/.env.example) for all options.
+See [`server/.env.example`](./server/.env.example) for all options.
 
----
+## API endpoints
 
-## 📊 API Endpoints
-
-Every OpenBare node exposes these endpoints:
+The Node.js server exposes:
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/` | GET | Server info and status |
-| `/bare/` | * | Bare Server protocol |
-| `/health` | GET | Health check (for load balancers) |
+| `/` | GET | Server info and status (JSON) |
+| `/bare/` | any | Bare server protocol |
+| `/health` | GET | Health report (for load balancers) |
 | `/status` | GET | Detailed metrics |
 | `/info` | GET | Node information |
 
-### Example Response: `GET /`
+The Cloudflare Workers edge node serves `/health` (JSON), `/bare/`, `/bare/v3/`, an HTML landing page at `/` for browsers (JSON for API clients) and crawler files such as `/robots.txt` and `/llms.txt`. Details are in [`edge/README.md`](./edge/README.md) and the [API reference](docs/API.md).
+
+Example `GET /` response from the Node.js server:
 
 ```json
 {
@@ -242,91 +151,74 @@ Every OpenBare node exposes these endpoints:
 }
 ```
 
----
+## FAQ
 
-## 📖 Documentation
+### What is OpenBare?
 
-- [**Architecture**](docs/ARCHITECTURE.md) - How OpenBare works
-- [**Self-Hosting**](docs/SELF-HOSTING.md) - Deployment guide
-- [**API Reference**](docs/API.md) - Full API documentation
-- [**Client Usage**](client/README.md) - Client library guide
-- [**Failover demo**](client/examples/failover.mjs) - Runnable example of the client failing over across nodes
-- [**Getting started**](docs/getting-started.md) - Run a node and fetch through it, step by step
+A set of packages for running and using a network of Bare servers: a Node.js server, a Cloudflare Workers server, a registry that lists healthy nodes and a client library that fails over between nodes. Bare is the TompHTTP server protocol that web proxy front ends such as Ultraviolet talk to.
 
----
+### Does OpenBare work with Ultraviolet?
 
-## 🤝 Contributing
+Yes. Every node implements the TompHTTP Bare server protocol v3, so Ultraviolet and other Bare clients can use a node's `/bare/` endpoint directly.
 
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+### How do I run my own OpenBare node?
 
-### Development Setup
+Run `cd server && npm install && npm start` for a local node on port 8080, build the Docker image from `server/Dockerfile`, or deploy the `edge` package to Cloudflare Workers with `npx wrangler deploy`. The [Self-Hosting Guide](docs/SELF-HOSTING.md) covers each option.
 
-```bash
-# Clone the repo
-git clone https://github.com/nirholas/openbare.git
-cd openbare
+### How does failover work?
 
-# Install all workspace dependencies
-npm install
+`client.fetch` tries each configured node at most once per call. It moves on to the next node when a node is unreachable, times out or answers itself instead of proxying (error code `BARE_SERVER_ERROR`). If every node fails it throws a `BareError` with code `ALL_SERVERS_FAILED`. Node selection follows a strategy: `fastest` (default), `round-robin` or `priority`.
 
-# Start server in dev mode
-npm run dev:server
+### Why does my request to a local address fail?
 
-# Run tests
-npm test
-```
+Bare servers refuse loopback and private-network targets as SSRF protection. Test against a public URL, or run a bare server with a custom `filterRemote`, as the client tests do.
 
-### Areas for Contribution
+### Is there a public registry?
 
-- 🌍 Run a public node
-- 🐛 Report bugs
-- 💡 Suggest features
-- 📝 Improve documentation
-- 🔧 Submit PRs
+Not currently. `registry.openbare.dev` does not resolve. Run your own registry with `npm run start:registry` (port 3000, SQLite file `registry/registry.db`) and point the client's `registryUrl` at it, or list nodes explicitly with `servers`.
 
----
+### Is `@openbare/client` on npm?
 
-## 🔒 Security
+No. It is a workspace package, so import it from a clone after running `npm install` at the repo root.
 
-OpenBare is designed with security in mind:
+### Can I use OpenBare under an open-source license?
 
-- **Rate limiting** prevents abuse
-- **Helmet.js** sets security headers
-- **No logging** of proxied content
-- **Registry validation** prevents malicious nodes
-
-Report security issues to: security@openbare.dev
-
----
-
-## 📄 License
-
-Proprietary - Copyright 2026 nirholas. All rights reserved. See the [LICENSE](LICENSE) file for the full terms.
-
----
-
-## 🙏 Acknowledgments
-
-- [TompHTTP](https://github.com/tomphttp) - Bare Server protocol
-- [Ultraviolet](https://github.com/titaniumnetwork-dev/Ultraviolet) - Web proxy framework
-- [Titanium Network](https://titaniumnetwork.org/) - Proxy community
-
----
-
-<div align="center">
-
-**[⬆ Back to Top](#-openbare)**
-
-Made with ❤️ by the OpenBare community
-
-</div>
+No. The repository is proprietary and all rights are reserved. See the [LICENSE](LICENSE) file for the full terms.
 
 ## Documentation
 
-Full documentation site: **https://nirholas.github.io/openbare/**
+- [Getting started](docs/getting-started.md): run a node and fetch through it, step by step
+- [Architecture](docs/ARCHITECTURE.md)
+- [Self-Hosting](docs/SELF-HOSTING.md)
+- [API Reference](docs/API.md)
+- [Client library](client/README.md)
+- [Examples](docs/examples.md) and the [failover demo](client/examples/failover.mjs)
 
-- [Getting started](docs/getting-started.md) covers install and first run.
-- [Examples](docs/examples.md) has copy-paste snippets.
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). To work on the code:
+
+```bash
+npm install        # links all workspaces
+npm run dev:server # server in dev mode
+npm test           # server, client and registry suites
+(cd edge && npm install && npm test)   # edge Worker suite (separate package)
+npm run lint
+```
+
+## Security
+
+The Node.js server uses helmet for security headers and express-rate-limit for rate limiting, and shuts down gracefully on SIGTERM and SIGINT. Its request log records method, path, status, latency and client IP, not proxied content. Report vulnerabilities through [GitHub private security advisories](https://github.com/nirholas/openbare/security/advisories/new). See [SECURITY.md](SECURITY.md).
+
+## License
+
+Proprietary. Copyright 2026 nirholas. All rights reserved. See the [LICENSE](LICENSE) file for the full terms.
+
+## Acknowledgments
+
+- [TompHTTP](https://github.com/tomphttp) for the Bare server protocol
+- [Ultraviolet](https://github.com/titaniumnetwork-dev/Ultraviolet) web proxy framework
+- [Titanium Network](https://titaniumnetwork.org/) proxy community
 
 ## Star History
 

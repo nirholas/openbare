@@ -201,10 +201,9 @@ The edge version runs on Cloudflare's global network:
 
 ### Advantages
 
-- **300+ locations** - Requests served from nearest edge
-- **<50ms latency** - Global average response time
-- **Auto-scaling** - Handles any traffic level
-- **Free tier** - 100K requests/day free
+- **Cloudflare's edge network** - Requests are served from a nearby Cloudflare location
+- **Auto-scaling** - Cloudflare Workers handles scaling
+- **Free tier** - Cloudflare's free Workers plan allows 100,000 requests per day (see Cloudflare's current limits)
 
 ### Implementation
 

@@ -1,11 +1,14 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>openbare documentation</title>
-<meta name="description" content="A decentralized, censorship-resistant web proxy network">
-<meta property="og:title" content="openbare documentation">
-<meta property="og:description" content="A decentralized, censorship-resistant web proxy network">
+<title>OpenBare documentation: decentralized web proxy network on Bare v3</title>
+<meta name="description" content="Documentation for OpenBare, a decentralized, censorship-resistant web proxy network on the TompHTTP Bare v3 protocol with a Node.js server, Cloudflare Workers edge, registry and failover client.">
+<meta property="og:title" content="OpenBare documentation: decentralized web proxy network on Bare v3">
+<meta property="og:description" content="Documentation for OpenBare, a decentralized, censorship-resistant web proxy network on the TompHTTP Bare v3 protocol.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://openbare.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openbare.xyz/og.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>&#128230;</text></svg>">
 <style>
 *,*::before,*::after{box-sizing:border-box}
@@ -76,10 +79,10 @@ footer.site{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mut
     <a class="btn" href="#start">Get started</a>
     <a class="btn ghost" href="https://github.com/nirholas/openbare">View source</a>
   </div>
-  <div class="install"><code>npm install</code><button class="copy" type="button">Copy</button></div>
+  <div class="install"><code>git clone https://github.com/nirholas/openbare.git &amp;&amp; cd openbare &amp;&amp; npm install</code><button class="copy" type="button">Copy</button></div>
 </section>
 
-<section id="features"><h2 class="sec">What it does</h2><p class="sub">Capabilities documented in this repository.</p><div class="grid"><div class="card"><h3>A decentralized censorship-resistant web proxy network</h3><p>See the <a href="https://github.com/nirholas/openbare#readme">full documentation</a> for details.</p></div><div class="card"><h3>Features</h3><p>See the <a href="https://github.com/nirholas/openbare#readme">full documentation</a> for details.</p></div><div class="card"><h3>Architecture</h3><p>See the <a href="https://github.com/nirholas/openbare#readme">full documentation</a> for details.</p></div><div class="card"><h3>Option 1 Point the Client at a Registry</h3><p>See the <a href="https://github.com/nirholas/openbare#readme">full documentation</a> for details.</p></div><div class="card"><h3>Option 2 Run Locally</h3><p>See the <a href="https://github.com/nirholas/openbare#readme">full documentation</a> for details.</p></div><div class="card"><h3>Option 3 Deploy Your Own see below</h3><p>See the <a href="https://github.com/nirholas/openbare#readme">full documentation</a> for details.</p></div></div></section>
+<section id="features"><h2 class="sec">What it does</h2><p class="sub">Capabilities documented in this repository.</p><div class="grid"><div class="card"><h3>Bare v3 nodes</h3><p>Node.js and Cloudflare Workers servers that implement the TompHTTP Bare server protocol, usable from Ultraviolet.</p></div><div class="card"><h3>Failover client</h3><p>Tries each node in turn, with fastest, round-robin or priority selection.</p></div><div class="card"><h3>Registry</h3><p>A node directory with health checks that the client can discover nodes from.</p></div><div class="card"><h3>Run a node</h3><p>Start the Node.js server locally or in Docker with a few environment variables.</p></div><div class="card"><h3>Deploy to the edge</h3><p>Deploy the edge package to Cloudflare Workers with wrangler.</p></div><div class="card"><h3>Documented</h3><p>Architecture, self-hosting, API reference and a runnable failover demo are in this repository.</p></div></div></section>
 
 <section id="start">
   <h2 class="sec">Get started</h2>
@@ -110,8 +113,8 @@ footer.site{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mut
                     ▼               ▼               ▼
             ┌───────────┐   ┌───────────┐   ┌───────────┐
             │  Node 1   │   │  Node 2   │   │  Node 3   │
-            │  (US)     │   │  (EU)     │   │  (Asia)   │
-            │  Vercel   │   │ Cloudflare│   │  Railway  │
+            │ Node.js   │   │Cloudflare │   │  Docker   │
+            │ server    │   │ Workers   │   │  server   │
             └───────────┘   └───────────┘   └───────────┘
                     │               │               │
                     └───────────────┼───────────────┘

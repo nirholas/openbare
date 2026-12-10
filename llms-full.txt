@@ -5,8 +5,9 @@
 ## Repository
 
 - URL: https://github.com/nirholas/openbare
-- Language: JavaScript (ES modules, Node.js 18 or newer), npm workspaces: `server`, `client`, `registry` (`edge` is a separate Cloudflare Workers package)
-- License: proprietary, see LICENSE
+- Language: JavaScript (ES modules, Node.js `^22.20.0 || >=24.5.0`), npm workspaces: `server`, `client`, `registry` (`edge` is a separate Cloudflare Workers package)
+- License: proprietary, all rights reserved, see LICENSE
+- Live site: https://openbare.xyz (the `edge` Worker). Bare endpoint https://openbare.xyz/bare/, landing page at `/`, JSON health at `/health`.
 - Author: nirholas
 
 ## Commands (run from the repo root)
@@ -14,7 +15,7 @@
 - `npm install`: install and link all workspaces. `@openbare/client` is not published to npm; import it from a clone.
 - `npm run start:server`: bare server on `PORT` (default 8080). Bare endpoint: `http://localhost:8080/bare/`.
 - `npm run start:registry`: registry on `PORT` (default 3000), SQLite file `registry/registry.db` (override with `DB_PATH`).
-- `npm test`: runs the server, client, registry and edge test suites.
+- `npm test`: runs the server, client and registry test suites. The edge Worker is a separate package: `cd edge && npm install && npm test`.
 - `npm run lint`: ESLint over the whole repo.
 - `npm run typecheck`: compiles the client typings (`client/index.d.ts`) against `client/test/types.check.ts`.
 - `node client/examples/failover.mjs`: self-contained failover demo. Add `--node <bare url>` (repeatable) and `--target <url>` to fetch a real URL through your own nodes.
@@ -41,6 +42,10 @@ client.destroy();
 - `fetch` tries each node at most once per call and moves on when a node is unreachable, times out, or answers itself instead of proxying (error code `BARE_SERVER_ERROR`). If every node fails it throws `BareError` with code `ALL_SERVERS_FAILED`.
 - Strategies: `fastest` (default), `round-robin`, `priority`. Change with `setStrategy()`.
 - Registry discovery: `registryUrl` may be a registry base URL (`http://localhost:3000`, resolved to `/nodes`) or a full nodes URL. No public registry is currently hosted.
+
+## Edge Worker (`edge/`)
+
+`edge/src/index.js` is the Worker entry point. `GET /` returns an HTML landing page when the request accepts `text/html` and JSON health otherwise. `edge/src/site.js` holds the landing page, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/.well-known/security.txt` and `/og.png` (bytes in the generated `edge/src/og-image.js`, rebuilt with `node edge/scripts/build-og-image.mjs`). Deploy: `cd edge && npm install && npx wrangler login && npx wrangler deploy`.
 
 ## Gotchas
 
