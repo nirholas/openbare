@@ -8,7 +8,7 @@
 # `npm install --omit=dev` resolves the same semver ranges from package.json.
 # ============================================================================
 
-FROM node:20-alpine AS production
+FROM node:24-alpine AS production
 
 # Add labels
 LABEL org.opencontainers.image.title="OpenBare Server"
