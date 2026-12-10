@@ -1,13 +1,14 @@
 # OpenBare Edge - Cloudflare Workers
 
-A high-performance Cloudflare Workers implementation of the TompHTTP Bare Server Protocol v3. This edge server provides global, low-latency proxy capabilities with automatic scaling.
+A Cloudflare Workers implementation of the TompHTTP Bare Server Protocol v3. It runs on Cloudflare's edge network, so there is no server to manage. The same Worker serves the public site at https://openbare.xyz.
 
 ## Features
 
 - **TompHTTP Bare Protocol v3** - Full protocol compliance
-- **Global Edge Network** - Deploy to 300+ Cloudflare locations
+- **Global Edge Network** - Runs on Cloudflare's edge network
 - **WebSocket Support** - Full bidirectional WebSocket proxying
-- **Automatic Scaling** - No server management required
+- **No servers to manage** - Cloudflare Workers handles scaling
+- **Landing page and crawler files** - HTML landing page, robots.txt, sitemap.xml, llms.txt, security.txt and a social preview image (see [Site routes](#site-routes))
 - **Header Stripping** - Removes X-Frame-Options, CSP, and other security headers
 - **CORS Support** - Full cross-origin request handling
 - **Error Handling** - Comprehensive error responses with tracking IDs
@@ -16,7 +17,7 @@ A high-performance Cloudflare Workers implementation of the TompHTTP Bare Server
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 18 or later
+- [Node.js](https://nodejs.org/) `^22.20.0 || >=24.5.0` (the `engines` range in `package.json`)
 - [Cloudflare account](https://dash.cloudflare.com/sign-up)
 
 ### Installation
@@ -86,8 +87,8 @@ MAX_PAYLOAD_SIZE = "104857600"  # 100MB
 
 ### Health Check
 ```
-GET /
 GET /health
+GET /            (when the client does not ask for text/html)
 ```
 
 Response:
@@ -99,9 +100,27 @@ Response:
   "edge_location": "SJC",
   "cf_ray": "abc123-SJC",
   "country": "US",
-  "timestamp": "2024-01-15T10:30:00.000Z"
+  "timestamp": "2024-01-15T10:30:00.000Z",
+  "protocol": "bare-v3",
+  "features": { "websocket": true, "http2": true, "compression": true }
 }
 ```
+
+### Site routes
+
+`GET /` returns the HTML landing page when the request sends `Accept: text/html` (browsers and search crawlers do) and the JSON health response otherwise, so existing API clients are unaffected. The Worker also serves these files, all defined in `src/site.js`:
+
+| Path | Content |
+|------|---------|
+| `/robots.txt` | Allows every crawler and points to the sitemap |
+| `/sitemap.xml` | Sitemap for the landing page |
+| `/llms.txt` | Summary for AI assistants |
+| `/.well-known/security.txt` | Security contact (GitHub private advisory) |
+| `/og.png` | 1200x630 social preview image |
+
+The landing page and the files hard-code the production host `https://openbare.xyz`. If you deploy under another domain, change `SITE_URL` in `src/site.js`. If the zone is behind Cloudflare's managed robots.txt or AI-crawler blocking, that edge setting is applied before the Worker and can override these files.
+
+`src/og-image.js` is generated. To regenerate it after changing the design, run `node scripts/build-og-image.mjs`.
 
 ### Server Info
 ```
@@ -115,6 +134,8 @@ Response:
   "language": "Cloudflare Workers",
   "project": {
     "name": "openbare-edge",
+    "description": "OpenBare Cloudflare Workers Edge Server",
+    "repository": "https://github.com/nirholas/openbare",
     "version": "1.0.0"
   }
 }
@@ -244,7 +265,13 @@ Cloudflare Workers have the following limits:
 
 ## License
 
-MIT License - See [LICENSE](../../license.md) for details.
+Proprietary, all rights reserved. See the repository [LICENSE](../LICENSE).
+
+## Tests
+
+```bash
+npm test
+```
 
 ## Related
 

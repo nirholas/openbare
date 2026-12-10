@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `edge/`: the `/bare/` info endpoint reported `https://github.com/nirholas/SPA-OS` as the project repository; it now reports this repository.
 - Client: every proxied request now carries a `Host` header for the target. The Bare v3 server does not set one, so real origins answered 400 and `client.fetch` never returned a usable page.
 - Client: a node that answers itself instead of proxying (blocked target, URL missing `/bare/`) is now a `BARE_SERVER_ERROR` the client fails over from, instead of its 4xx/5xx being returned as the page.
 - Client: failover no longer loops forever when three or more nodes are configured and the first two fail.
@@ -22,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `edge/`: the Worker now serves an HTML landing page at `/` to clients that accept `text/html` (JSON health is unchanged for API clients), plus `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/.well-known/security.txt` and a 1200x630 `/og.png`, with canonical, Open Graph, Twitter card and JSON-LD metadata. Covered by `edge/test/site.test.js`.
 - `client/examples/failover.mjs`, a runnable failover demo, with integration tests against real bare servers.
 - `docs/getting-started.md` walkthrough, a rewritten `llms.txt` and `llms-full.txt`, corrected package metadata.
 

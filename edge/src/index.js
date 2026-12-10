@@ -5,6 +5,7 @@
 
 import { handleBareRequest, handleBareV3Request } from './bare-protocol.js';
 import { handleWebSocketUpgrade } from './websocket.js';
+import { acceptsHtml, handleLandingPage, handleSiteFile, REPOSITORY_URL } from './site.js';
 
 // CORS headers for all responses
 const CORS_HEADERS = {
@@ -43,9 +44,20 @@ export default {
         return handleOptions(request);
       }
 
+      // Landing page for browsers and crawlers; API clients keep the JSON health response
+      if (path === '/' && acceptsHtml(request)) {
+        return handleLandingPage(request, CORS_HEADERS);
+      }
+
       // Health/status endpoint
       if (path === '/' || path === '/health') {
         return handleHealth(request, env);
+      }
+
+      // robots.txt, sitemap.xml, llms.txt, security.txt, og.png
+      const siteFile = handleSiteFile(request, path, CORS_HEADERS);
+      if (siteFile) {
+        return siteFile;
       }
 
       // Bare server info endpoint
@@ -67,7 +79,7 @@ export default {
       return new Response(JSON.stringify({
         error: 'Not Found',
         message: 'The requested endpoint does not exist',
-        endpoints: ['/', '/bare/', '/bare/v3/']
+        endpoints: ['/', '/health', '/bare/', '/bare/v3/']
       }), {
         status: 404,
         headers: {
@@ -145,7 +157,7 @@ function handleBareInfo(_request) {
     project: {
       name: 'openbare-edge',
       description: 'OpenBare Cloudflare Workers Edge Server',
-      repository: 'https://github.com/nirholas/SPA-OS',
+      repository: REPOSITORY_URL,
       version: '1.0.0'
     }
   }), {

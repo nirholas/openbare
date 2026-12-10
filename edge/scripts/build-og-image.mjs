@@ -1,0 +1,130 @@
+/**
+ * Renders the 1200x630 social preview (Open Graph / Twitter card) as a PNG with a built-in
+ * 5x7 pixel font and writes it to src/og-image.js as a base64 module, so the worker can serve
+ * /og.png without a static assets binding.
+ *
+ * Usage: node scripts/build-og-image.mjs
+ */
+
+import { deflateSync, crc32 } from 'node:zlib';
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const WIDTH = 1200;
+const HEIGHT = 630;
+const BACKGROUND = [11, 13, 18];
+const TEXT = [231, 234, 243];
+const MUTED = [152, 161, 184];
+const ACCENT = [110, 168, 254];
+
+const GLYPHS = {
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+  C: ['01110', '10001', '10000', '10000', '10000', '10001', '01110'],
+  D: ['11110', '10001', '10001', '10001', '10001', '10001', '11110'],
+  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
+  G: ['01110', '10001', '10000', '10111', '10001', '10001', '01111'],
+  H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+  I: ['01110', '00100', '00100', '00100', '00100', '00100', '01110'],
+  K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+  L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
+  N: ['10001', '10001', '11001', '10101', '10011', '10001', '10001'],
+  O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+  P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+  S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+  T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+  U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+  V: ['10001', '10001', '10001', '10001', '10001', '01010', '00100'],
+  W: ['10001', '10001', '10001', '10101', '10101', '10101', '01010'],
+  X: ['10001', '10001', '01010', '00100', '01010', '10001', '10001'],
+  Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
+  Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
+  3: ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
+  '-': ['00000', '00000', '00000', '11111', '00000', '00000', '00000'],
+  ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000'],
+};
+
+const pixels = Buffer.alloc(WIDTH * HEIGHT * 3);
+
+function fillRect(x, y, w, h, color) {
+  for (let row = y; row < y + h; row++) {
+    for (let col = x; col < x + w; col++) {
+      const at = (row * WIDTH + col) * 3;
+      pixels[at] = color[0];
+      pixels[at + 1] = color[1];
+      pixels[at + 2] = color[2];
+    }
+  }
+}
+
+function drawText(text, x, y, scale, color) {
+  let cursor = x;
+  for (const char of text) {
+    const glyph = GLYPHS[char];
+    if (!glyph) throw new Error(`No glyph for "${char}"`);
+    glyph.forEach((rowBits, row) => {
+      [...rowBits].forEach((bit, col) => {
+        if (bit === '1') fillRect(cursor + col * scale, y + row * scale, scale, scale, color);
+      });
+    });
+    cursor += 6 * scale;
+  }
+}
+
+function textWidth(text, scale) {
+  return text.length * 6 * scale - scale;
+}
+
+fillRect(0, 0, WIDTH, HEIGHT, BACKGROUND);
+fillRect(80, 120, 12, 390, ACCENT);
+
+const lines = [
+  { text: 'OPENBARE', scale: 18, y: 160, color: TEXT },
+  { text: 'DECENTRALIZED WEB PROXY NETWORK', scale: 5, y: 350, color: TEXT },
+  { text: 'BARE V3 - CLOUDFLARE WORKERS - FAILOVER CLIENT', scale: 3, y: 440, color: MUTED },
+];
+for (const line of lines) {
+  if (textWidth(line.text, line.scale) > WIDTH - 220) {
+    throw new Error(`"${line.text}" does not fit at scale ${line.scale}`);
+  }
+  drawText(line.text, 130, line.y, line.scale, line.color);
+}
+
+const raw = Buffer.alloc((WIDTH * 3 + 1) * HEIGHT);
+for (let row = 0; row < HEIGHT; row++) {
+  raw[row * (WIDTH * 3 + 1)] = 0;
+  pixels.copy(raw, row * (WIDTH * 3 + 1) + 1, row * WIDTH * 3, (row + 1) * WIDTH * 3);
+}
+
+function chunk(type, data) {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+  const checksum = Buffer.alloc(4);
+  checksum.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, checksum]);
+}
+
+const header = Buffer.alloc(13);
+header.writeUInt32BE(WIDTH, 0);
+header.writeUInt32BE(HEIGHT, 4);
+header[8] = 8;
+header[9] = 2;
+
+const png = Buffer.concat([
+  Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+  chunk('IHDR', header),
+  chunk('IDAT', deflateSync(raw, { level: 9 })),
+  chunk('IEND', Buffer.alloc(0)),
+]);
+
+const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'og-image.js');
+writeFileSync(
+  out,
+  `// Generated by scripts/build-og-image.mjs. Do not edit by hand.\nexport const OG_IMAGE_BASE64 = '${png.toString('base64')}';\n`,
+);
+console.log(`wrote ${out} (${png.length} bytes of PNG)`);
