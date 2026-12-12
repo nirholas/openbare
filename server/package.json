@@ -29,7 +29,7 @@
     "cors": "^2.8.5",
     "express": "^4.22.3",
     "express-rate-limit": "^7.1.5",
-    "helmet": "^7.1.0",
+    "helmet": "^9.0.0",
     "pino": "^8.17.2",
     "pino-pretty": "^10.3.1"
   },
