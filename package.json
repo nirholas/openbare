@@ -50,7 +50,7 @@
   },
   "devDependencies": {
     "eslint": "^10.16.0",
-    "prettier": "^3.2.4"
+    "prettier": "^3.10.2"
   },
   "engines": {
     "node": "^22.20.0 || >=24.5.0"
