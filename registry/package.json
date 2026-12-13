@@ -19,7 +19,7 @@
   "author": "OpenBare Community",
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
-    "better-sqlite3": "^12.11.1",
+    "better-sqlite3": "^13.2.0",
     "cors": "^2.8.5",
     "express": "^4.22.3",
     "node-cron": "^4.6.0"
