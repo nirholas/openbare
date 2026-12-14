@@ -30,7 +30,7 @@
     "express": "^4.22.3",
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
-    "pino": "^8.17.2",
+    "pino": "^10.4.0",
     "pino-pretty": "^10.3.1"
   },
   "devDependencies": {
