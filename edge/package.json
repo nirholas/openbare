@@ -27,8 +27,8 @@
   "author": "SPA-OS",
   "license": "SEE LICENSE IN LICENSE",
   "devDependencies": {
-    "eslint": "^10.16.0",
-    "wrangler": "^4.172.1"
+    "eslint": "^10.17.0",
+    "wrangler": "^4.174.0"
   },
   "engines": {
     "node": "^22.20.0 || >=24.5.0"
