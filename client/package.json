@@ -50,7 +50,7 @@
   "devDependencies": {
     "@tomphttp/bare-server-node": "^2.0.4",
     "@types/node": "^26.6.12",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "browser": {
     "./src/index.js": "./src/index.js"
